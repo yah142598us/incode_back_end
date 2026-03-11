@@ -137,40 +137,55 @@ public partial class incodedatabaseContext : DbContext
 
         modelBuilder.Entity<Content>(entity =>
         {
+            // 設定主鍵：對應資料表 content 的主鍵欄位 content_id
             entity.HasKey(e => e.ContentId).HasName("PK__content__655FE51052A8D3D0");
 
+            // 指定此實體對應到 SQL 資料表名稱 content
             entity.ToTable("content");
 
+            // ContentId 屬性對應到資料表欄位 content_id
             entity.Property(e => e.ContentId).HasColumnName("content_id");
+            // Body 屬性為必填，對應到欄位 body
             entity.Property(e => e.Body)
                 .IsRequired()
                 .HasColumnName("body");
+            // CategoryId 屬性對應到外鍵欄位 category_id
             entity.Property(e => e.CategoryId).HasColumnName("category_id");
+            // CreatedAt 屬性預設值為 getdate()，欄位型別為 datetime，對應 created_at
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime")
                 .HasColumnName("created_at");
+            // IsActive 屬性對應到欄位 is_active
             entity.Property(e => e.IsActive).HasColumnName("is_active");
+            // ParentContentId 屬性對應到自我參照外鍵欄位 parent_content_id
             entity.Property(e => e.ParentContentId).HasColumnName("parent_content_id");
+            // Title 屬性為必填，最大長度 200，對應欄位 title
             entity.Property(e => e.Title)
                 .IsRequired()
                 .HasMaxLength(200)
                 .HasColumnName("title");
+            // Type 屬性對應到欄位 type
             entity.Property(e => e.Type).HasColumnName("type");
+            // UpdatedAt 屬性預設值為 getdate()，欄位型別為 datetime，對應 updated_at
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime")
                 .HasColumnName("updated_at");
+            // UserId 屬性對應到外鍵欄位 user_id
             entity.Property(e => e.UserId).HasColumnName("user_id");
 
+            // 設定外鍵：category_id 參照 content_category，未指定刪除行為（使用預設）
             entity.HasOne(d => d.Category).WithMany(p => p.Content)
                 .HasForeignKey(d => d.CategoryId)
                 .HasConstraintName("FK__content__categor__3B40CD36");
 
+            // 設定自我參照外鍵：parent_content_id 參照 content.content_id，形成父子內容關係
             entity.HasOne(d => d.ParentContent).WithMany(p => p.InverseParentContent)
                 .HasForeignKey(d => d.ParentContentId)
                 .HasConstraintName("FK__content__parent___3A4CA8FD");
 
+            // 設定外鍵：user_id 參照 user，刪除父資料時採 ClientSetNull（由用戶端處理 FK 變更）
             entity.HasOne(d => d.User).WithMany(p => p.Content)
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
